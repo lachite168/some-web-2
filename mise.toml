@@ -41,6 +41,11 @@ run = ["npm run type-check", "npm run lint:no-fix", "npm run format:check", "npm
 description = "Build the Web and API for release"
 run = "npm run build"
 
+[tasks.clean]
+description = "Remove local build outputs, caches, and Node.js dependencies"
+usage = 'flag "--dry-run" help="Show what would be removed"'
+run = 'node scripts/clean.mjs {% if usage.dry_run %}--dry-run{% endif %}'
+
 [tasks.up]
 description = "Build and start the app containers"
 run = "docker compose up -d --build"

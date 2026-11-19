@@ -92,7 +92,11 @@ Vite の開発サーバーとプレビューは `/api` と `/swagger-ui` を API
 | `mise run check`                       | 型・lint・整形・テストを一括実行                            |
 | `mise run build` / `npm run build`     | Web と API の本番ビルド                                     |
 | `npm run preview`                      | ビルド済みの Web を localhost:4173 で確認（API は別途起動） |
+| `mise run clean`                       | Rust・Web の生成物とインストール済みの npm 依存を削除       |
 | `mise run up` / `mise run down`        | Compose で起動・停止                                        |
+
+削除予定は `mise run clean --dry-run` で確認できます。対象は `target/`、ルートと Web の `node_modules/`・`dist/`、Web の TypeScript ビルドキャッシュです。
+`.env`、SQLite の DB、lockfile、Docker のボリュームは対象外です。クリーン後に開発を再開するには `mise run init` を実行してください。
 
 `.npmrc` は依存追加時にバージョンを完全指定で保存し、npm のインストールスクリプトを無効にします。
 依存の解決では公開から7日以上経ったバージョンを選び、peer dependency の不整合はエラーにします。
