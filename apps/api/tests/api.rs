@@ -16,7 +16,7 @@ async fn server() -> TestServer {
         jwt_secret: "test-only-secret-with-at-least-32-bytes".into(),
         http: reqwest::Client::new(),
     };
-    TestServer::new(app(state, "http://localhost:5173").unwrap()).unwrap()
+    TestServer::new(app(state, "http://localhost:5173").unwrap())
 }
 async fn register(server: &TestServer, email: &str) -> String {
     let response = server
@@ -75,7 +75,8 @@ async fn authentication_validation_and_expired_token() {
     let expired = jsonwebtoken::encode(
         &jsonwebtoken::Header::default(),
         &json!({"sub":"x","exp":1,"iss":"starter-api"}),
-        &jsonwebtoken::EncodingKey::from_secret(b"test-only-secret-with-at-least-32-bytes"),
+        &jsonwebtoken::EncodingKey::from_secret(b"test-only-secret-with-at-least-32-bytes")
+            .unwrap(),
     )
     .unwrap();
     server

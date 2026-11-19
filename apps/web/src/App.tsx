@@ -1,6 +1,6 @@
-import { lazy, Suspense, useEffect } from 'react';
-import { Link as RouterLink, Route, Routes } from 'react-router-dom';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { lazy, Suspense, useEffect } from 'react'
+import { Link as RouterLink, Route, Routes } from 'react-router-dom'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   Alert,
   AppBar,
@@ -13,37 +13,36 @@ import {
   Stack,
   Toolbar,
   Tooltip,
-  Typography,
-} from '@mui/material';
+  Typography
+} from '@mui/material'
 import {
   DarkModeOutlined,
   LightModeOutlined,
-  WidgetsOutlined,
-} from '@mui/icons-material';
-import { api } from '@/api';
-import { useAuth, usePreferences } from '@/store';
-const Auth = lazy(() => import('@/pages/Auth'));
-const Items = lazy(() => import('@/pages/Items'));
-const Detail = lazy(() => import('@/pages/Detail'));
-const About = lazy(() => import('@/pages/About'));
+  WidgetsOutlined
+} from '@mui/icons-material'
+import { api } from '@/api'
+import { useAuth, usePreferences } from '@/store'
+const Auth = lazy(() => import('@/pages/Auth'))
+const Items = lazy(() => import('@/pages/Items'))
+const Detail = lazy(() => import('@/pages/Detail'))
+const About = lazy(() => import('@/pages/About'))
 export default function App() {
-  const session = useAuth((s) => s.session);
-  const setSession = useAuth((s) => s.setSession);
-  const { mode, toggle } = usePreferences();
-  const client = useQueryClient();
+  const session = useAuth(s => s.session)
+  const setSession = useAuth(s => s.setSession)
+  const { mode, toggle } = usePreferences()
+  const client = useQueryClient()
   useEffect(
     () =>
       useAuth.subscribe((state, previous) => {
-        if (state.session?.user.id !== previous.session?.user.id)
-          client.clear();
+        if (state.session?.user.id !== previous.session?.user.id) client.clear()
       }),
-    [client],
-  );
+    [client]
+  )
   const health = useQuery({
     queryKey: ['health'],
     queryFn: api.health,
-    refetchInterval: 60_000,
-  });
+    refetchInterval: 60_000
+  })
   return (
     <>
       <AppBar
@@ -59,9 +58,8 @@ export default function App() {
           >
             <Stack
               direction="row"
-              alignItems="center"
               spacing={1}
-              sx={{ flexGrow: 1 }}
+              sx={{ alignItems: 'center', flexGrow: 1 }}
             >
               <WidgetsOutlined color="primary" />
               <Link
@@ -69,7 +67,7 @@ export default function App() {
                 to="/"
                 color="text.primary"
                 underline="none"
-                fontWeight={800}
+                sx={{ fontWeight: 800 }}
               >
                 Fullstack Starter
               </Link>
@@ -92,8 +90,8 @@ export default function App() {
             {session && (
               <Button
                 onClick={() => {
-                  setSession(null);
-                  client.clear();
+                  setSession(null)
+                  client.clear()
                 }}
               >
                 ログアウト
@@ -134,8 +132,7 @@ export default function App() {
         <Stack
           direction={{ xs: 'column', sm: 'row' }}
           spacing={1}
-          justifyContent="space-between"
-          py={3}
+          sx={{ justifyContent: 'space-between', py: 3 }}
         >
           <Typography variant="body2" color="text.secondary">
             Rust × React · Fullstack Starter
@@ -151,5 +148,5 @@ export default function App() {
         </Stack>
       </Container>
     </>
-  );
+  )
 }

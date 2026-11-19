@@ -11,18 +11,18 @@ Rust と React を使う新規プロジェクトで、画面・API・データ�
 
 ## 2. 技術構成
 
-| 領域             | 今回の採用例と役割                                                                                                     |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| Web 基盤         | React 19、TypeScript 5.9、Vite 7。Node.js 22 系（22.12 以上）。`@/*` で `apps/web/src/*` を参照できるようにする        |
-| UI               | Material UI 7、MUI Icons、Emotion。notistack 3 で操作結果を通知する                                                    |
-| 状態と画面遷移   | TanStack Query 5 でサーバー状態と再取得を管理。Zustand 5 でテーマとセッションを管理。React Router 7 で画面を切り替える |
-| 日時             | API は chrono で ISO 8601 形式の日時を返し、Web は dayjs で日本語の日時・相対日時を表示する                            |
-| API              | Rust stable（edition 2024）、Axum 0.8、Tokio 1、Serde。tower-http 0.6 で CORS と HTTP トレース、tracing でログを扱う   |
-| 設定とエラー     | dotenvy でローカル設定を読み込む。thiserror で API エラー、anyhow で起動時や内部のエラーを扱う                         |
-| DB               | SQLite と SQLx 0.8。起動時に DB ファイルを作成し、SQL マイグレーションを適用する。ID は UUID v7                        |
-| 認証             | Argon2id でパスワードをハッシュ化し、jsonwebtoken 9.3 で有効期限付きの JWT を発行・検証する                            |
-| API ドキュメント | utoipa 5 と utoipa-swagger-ui 9。OpenAPI JSON とブラウザで試せる Swagger UI を用意する                                 |
-| 外部 HTTP 通信   | reqwest 0.12。外部 API を追加するときに使える共有クライアントを、タイムアウト付きで用意する                            |
+| 領域             | 今回の採用例と役割                                                                                                          |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Web 基盤         | React 19、TypeScript 7、Vite 8。Node.js 26.13.1（`.node-version` で指定）。`@/*` で `apps/web/src/*` を参照できるようにする |
+| UI               | Material UI 9、MUI Icons、Emotion。notistack 3 で操作結果を通知する                                                         |
+| 状態と画面遷移   | TanStack Query 5 でサーバー状態と再取得を管理。Zustand 5 でテーマとセッションを管理。React Router 7 で画面を切り替える      |
+| 日時             | API は chrono で ISO 8601 形式の日時を返し、Web は dayjs で日本語の日時・相対日時を表示する                                 |
+| API              | Rust stable（edition 2024）、Axum 0.8、Tokio 1、Serde。tower-http 0.7 で CORS と HTTP トレース、tracing でログを扱う        |
+| 設定とエラー     | dotenvy でローカル設定を読み込む。thiserror で API エラー、anyhow で起動時や内部のエラーを扱う                              |
+| DB               | SQLite と SQLx 0.9。起動時に DB ファイルを作成し、SQL マイグレーションを適用する。ID は UUID v7                             |
+| 認証             | Argon2id でパスワードをハッシュ化し、jsonwebtoken 12 で有効期限付きの JWT を発行・検証する                                  |
+| API ドキュメント | utoipa 6 と utoipa-swagger-ui 10。OpenAPI JSON とブラウザで試せる Swagger UI を用意する                                     |
+| 外部 HTTP 通信   | reqwest 0.13。外部 API を追加するときに使える共有クライアントを、タイムアウト付きで用意する                                 |
 
 ## 3. ひな形で動くサンプル
 
@@ -44,12 +44,12 @@ Rust と React を使う新規プロジェクトで、画面・API・データ�
 
 ## 4. 開発・検証・実行環境
 
-- mise の `.mise.toml` で Node.js と Rust のバージョンを管理し、開発・チェック・ビルドの共通タスクを用意する。npm の設定はルートの `.npmrc` に置く。
-- ルートの `npm ci` で Web の依存関係をインストールし、`npm run dev` で Web と API を起動できるようにする。個別起動用のタスクも置く。
+- Node.js の版は `.node-version`、Rust と開発タスクは `mise.toml` で管理する。npm の設定はルートの `.npmrc` に置く。
+- ルートで `mise run init` を実行して依存関係を取得し、`mise run dev` または `npm run dev` で Web と API を同時起動できるようにする。個別起動用の npm タスクも置く。
 - ローカル開発では Web を `5173`、API を `3000` で起動する。Vite から `/api` と `/swagger-ui` を API にプロキシする。SQLite は既定でルートから起動したときに `app.db` を作成する。
 - ローカルの起動設定を `.env.example` から作れるようにする。`JWT_SECRET` には十分な長さのランダムな値を使い、未設定・32バイト未満・サンプル値の場合は API を起動しない。
 - TypeScript の型検査、oxlint と Clippy、Prettier と rustfmt、axum-test による統合テスト、本番ビルドをルートのコマンドから実行できるようにする。
-- GitHub Actions の `.github/workflows/ci.yml` で、push・プルリクエスト時に依存関係のインストール、型検査、lint、整形チェック、API テスト、本番ビルドを実行する。成果物の配布や本番デプロイ（CD）は公開先を決めた段階で設計する。
+- GitHub Actions の `.github/workflows/ci.yml` で、メインブランチへの push とプルリクエスト時に Web と API を別々のジョブで検査・ビルドする。成果物の配布や本番デプロイ（CD）は公開先を決めた段階で設計する。
 - Dockerfile はマルチステージとし、Rust API と nginx で配信する Web の実行イメージを作る。Docker Compose で両方を起動し、Web は `8080`、API は `3000` でローカルに公開する。nginx で API をプロキシし、画面 URL への直接アクセスに対応する。SQLite は名前付きボリュームに保存する。
 
 ## 5. 作成完了の確認項目

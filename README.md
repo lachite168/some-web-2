@@ -7,37 +7,38 @@ Rust (Axum + SQLx + SQLite) と React / TypeScript のモノレポ型スター�
 
 | 領域             | 構成                                                                   |
 | ---------------- | ---------------------------------------------------------------------- |
-| フロントエンド   | React 19 / TypeScript 5.9 / Vite 7 / MUI 7 + Emotion                   |
+| フロントエンド   | React 19 / TypeScript 7 / Vite 8 / MUI 9 + Emotion                     |
 | 状態・ルート     | TanStack Query 5 / Zustand 5 / React Router 7                          |
 | 通知・日時       | notistack 3 / dayjs（日本語・相対日時）                                |
-| API              | Axum 0.8 / Tokio 1 / tower-http 0.6                                    |
-| データベース     | SQLite / SQLx 0.8 / 起動時マイグレーション / WAL                       |
+| API              | Axum 0.8 / Tokio 1 / tower-http 0.7                                    |
+| データベース     | SQLite / SQLx 0.9 / 起動時マイグレーション / WAL                       |
 | 認証             | Argon2id / JWT HS256（1時間） / UUID v7                                |
-| その他           | thiserror / anyhow / reqwest 0.12 / chrono / dotenvy / tracing         |
-| API ドキュメント | utoipa 5 / utoipa-swagger-ui 9（vendored）                             |
+| その他           | thiserror / anyhow / reqwest 0.13 / chrono / dotenvy / tracing         |
+| API ドキュメント | utoipa 6 / utoipa-swagger-ui 10（vendored）                            |
 | 開発             | npm workspaces / mise / oxlint / Prettier / axum-test / GitHub Actions |
 | コンテナ         | Docker マルチステージ / nginx / Compose / SQLite 永続ボリューム        |
 
 依存関係の正確な解決結果は `package-lock.json` と `Cargo.lock` に固定しています。
-Axum 0.8 と Swagger UI 9 の互換性を優先しています。reqwest は共有のタイムアウト付きクライアントとして `AppState.http` に用意しています。
+Axum 0.8 と Swagger UI 10 の互換性を優先しています。reqwest は共有のタイムアウト付きクライアントとして `AppState.http` に用意しています。
 
 ## クイックスタート
 
-Node.js 22.12 以上、Rust stable（edition 2024 対応）、C コンパイラが必要です。
+Node.js は [`.node-version`](.node-version) で指定し、同じ版を mise、GitHub Actions、Docker で使います。Rust stable（edition 2024 対応）、C コンパイラ、CMake も必要です。
 Windows では WSL 上で Node.js と Rust の両方を実行する構成を推奨します。
 
 ```bash
-# mise を利用する場合（初回は設定内容を確認して信頼）
+# 初回は設定内容を確認してから実行
 mise trust
 mise install
-
-npm ci
+mise run init
 cp .env.example .env
 # .env の JWT_SECRET を以下で生成した値に置換してください
 openssl rand -hex 32
 
-npm run dev
+mise run dev
 ```
+
+mise を使わない場合は、対応する Node.js・npm・Rust を用意して `npm ci` を実行します。上と同じ手順で `.env` を作成し、`JWT_SECRET` を設定してから `npm run dev` で起動します。
 
 - Web: [http://localhost:5173](http://localhost:5173)
 - API health: [http://localhost:3000/api/health](http://localhost:3000/api/health)
@@ -63,27 +64,44 @@ JWT_SECRET の未設定・短い値・サンプル値は起動時に拒否しま
 ├── infra/nginx.conf     # SPA fallback / API reverse proxy
 ├── Cargo.toml           # Cargo workspace
 ├── package.json         # npm workspaces / 共通タスク
-├── .mise.toml
+├── mise.toml
+├── .node-version
 ├── Dockerfile
 └── compose.yaml
 ```
 
 フロントエンドは `@/*` → `apps/web/src/*` のパスエイリアスを使えます。
-Vite は `/api` と `/swagger-ui` を API にプロキシします。
+Vite の開発サーバーとプレビューは `/api` と `/swagger-ui` を API に転送します。
+既定の転送先は `http://127.0.0.1:3000` です。ルートの `.env` の `PORT` を変更すると転送先にも反映されます。別の API に接続する場合は `API_PROXY_TARGET` を指定できます。
 画面ルートは `/`、`/items/:id`、`/about` です。
 
 ## コマンド
 
-| コマンド                                  | 用途                                        |
-| ----------------------------------------- | ------------------------------------------- |
-| `npm run dev`                             | API と Web を同時起動（片方終了で両方停止） |
-| `npm run dev:api` / `npm run dev:web`     | 個別起動                                    |
-| `npm run typecheck`                       | TypeScript 型検査                           |
-| `npm run lint`                            | oxlint + Clippy（警告もエラー）             |
-| `npm test`                                | API 統合テスト                              |
-| `npm run format` / `npm run format:check` | Prettier + rustfmt                          |
-| `npm run build`                           | Web + API の本番ビルド                      |
-| `mise run check`                          | 型・lint・format・テストを一括実行          |
+| コマンド                               | 用途                                                        |
+| -------------------------------------- | ----------------------------------------------------------- |
+| `mise run help`                        | 開発タスクの一覧                                            |
+| `mise run init`                        | Web の依存をインストールし、Rust の依存を取得               |
+| `mise run dev` / `npm run dev`         | API と Web を同時起動                                       |
+| `npm run dev:api` / `npm run dev:web`  | 個別起動                                                    |
+| `npm run type-check`                   | TypeScript の型検査（`typecheck` も利用可）                 |
+| `npm run lint:no-fix` / `npm run lint` | Oxlint と Clippy でコードを検査                             |
+| `npm run lint:fix`                     | Web を Oxlint で自動修正                                    |
+| `mise run format` / `npm run format`   | Prettier と rustfmt で整形                                  |
+| `npm run format:check`                 | 整形差分を確認                                              |
+| `mise run test` / `npm test`           | API 統合テスト                                              |
+| `mise run check`                       | 型・lint・整形・テストを一括実行                            |
+| `mise run build` / `npm run build`     | Web と API の本番ビルド                                     |
+| `npm run preview`                      | ビルド済みの Web を localhost:4173 で確認（API は別途起動） |
+| `mise run up` / `mise run down`        | Compose で起動・停止                                        |
+
+`.npmrc` は依存追加時にバージョンを完全指定で保存し、npm のインストールスクリプトを無効にします。
+依存の解決では公開から7日以上経ったバージョンを選び、peer dependency の不整合はエラーにします。
+Node.js を更新する際は `.node-version`、`package.json` の対応範囲、Dockerfile の Node.js イメージを合わせて確認してください。
+
+GitHub Actions はメインブランチへの push とプルリクエストで動きます。
+Web の lint・整形・型検査・ビルドと、API の整形・Clippy・テスト・ビルドを別々のジョブで確認できます。
+Dependabot は npm、Cargo、GitHub Actions の依存を月次で確認する設定です。
+実行条件、ログの見方、バージョン更新の流れは [GitHub の設定ガイド](docs/GITHUB.md) を参照してください。
 
 ## API と認証
 
@@ -114,9 +132,8 @@ SQLx は実行時クエリを利用するため、ビルド時の DB / `.sqlx` �
 ルートの `.env` にランダムな JWT_SECRET を設定してから実行します。
 
 ```bash
-docker compose up --build
-# 終了
-docker compose down
+mise run up     # docker compose up -d --build
+mise run down   # docker compose down
 ```
 
 Web は [http://localhost:8080](http://localhost:8080)、API / Swagger は localhost:3000。
@@ -138,4 +155,4 @@ DB をバックアップする際は稼働中の SQLite WAL を考慮し、SQLit
 
 - [Vite の実行環境](https://vite.dev/guide/)
 - [Axum のルーティング](https://docs.rs/axum/0.8.9/axum/struct.Router.html)
-- [Swagger UI の Axum 統合](https://docs.rs/utoipa-swagger-ui/9.0.2/utoipa_swagger_ui/)
+- [Swagger UI の Axum 統合](https://docs.rs/utoipa-swagger-ui/10.0.2/utoipa_swagger_ui/)

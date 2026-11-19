@@ -51,13 +51,11 @@ impl FromRequestParts<AppState> for AuthUser {
             .ok_or(ApiError::Unauthorized)?;
         let mut validation = Validation::default();
         validation.set_issuer(&["starter-api"]);
-        let claims = decode::<Claims>(
-            token,
-            &DecodingKey::from_secret(state.jwt_secret.as_bytes()),
-            &validation,
-        )
-        .map_err(|_| ApiError::Unauthorized)?
-        .claims;
+        let key =
+            DecodingKey::from_secret(state.jwt_secret.as_bytes()).map_err(anyhow::Error::from)?;
+        let claims = decode::<Claims>(token, &key, &validation)
+            .map_err(|_| ApiError::Unauthorized)?
+            .claims;
         let exists: bool = sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM users WHERE id = ?)")
             .bind(&claims.sub)
             .fetch_one(&state.db)
@@ -74,12 +72,8 @@ fn session(user: User, secret: &str) -> Result<Session, ApiError> {
         exp: (Utc::now() + chrono::Duration::hours(1)).timestamp() as usize,
         iss: "starter-api".into(),
     };
-    let token = encode(
-        &Header::default(),
-        &claims,
-        &EncodingKey::from_secret(secret.as_bytes()),
-    )
-    .map_err(anyhow::Error::from)?;
+    let key = EncodingKey::from_secret(secret.as_bytes()).map_err(anyhow::Error::from)?;
+    let token = encode(&Header::default(), &claims, &key).map_err(anyhow::Error::from)?;
     Ok(Session { token, user })
 }
 fn normalize(input: &Credentials) -> Result<String, ApiError> {

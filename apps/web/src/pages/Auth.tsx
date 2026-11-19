@@ -1,5 +1,5 @@
-import { useState, type FormEvent } from 'react';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useState, type FormEvent } from 'react'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import {
   Alert,
   Button,
@@ -7,34 +7,34 @@ import {
   CardContent,
   Stack,
   TextField,
-  Typography,
-} from '@mui/material';
-import { api, errorMessage as message } from '@/api';
-import { useAuth } from '@/store';
+  Typography
+} from '@mui/material'
+import { api, errorMessage as message } from '@/api'
+import { useAuth } from '@/store'
 export default function Auth() {
-  const [mode, setMode] = useState<'login' | 'register'>('login');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const setSession = useAuth((s) => s.setSession);
-  const client = useQueryClient();
+  const [mode, setMode] = useState<'login' | 'register'>('login')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const setSession = useAuth(s => s.setSession)
+  const client = useQueryClient()
   const mutation = useMutation({
     mutationFn: () => api.auth(mode, email, password),
-    onSuccess: (session) => {
-      client.clear();
-      setSession(session);
-    },
-  });
+    onSuccess: session => {
+      client.clear()
+      setSession(session)
+    }
+  })
   function submit(event: FormEvent) {
-    event.preventDefault();
-    mutation.mutate();
+    event.preventDefault()
+    mutation.mutate()
   }
   return (
     <Card sx={{ maxWidth: 440, mx: 'auto', my: 6 }}>
       <CardContent sx={{ p: 4 }}>
-        <Typography variant="h5" fontWeight={700} mb={1}>
+        <Typography variant="h5" sx={{ fontWeight: 700, mb: 1 }}>
           {mode === 'login' ? 'おかえりなさい' : 'アカウントを作成'}
         </Typography>
-        <Typography color="text.secondary" mb={3}>
+        <Typography color="text.secondary" sx={{ mb: 3 }}>
           自分のアイテムを管理して、開発をはじめましょう。
         </Typography>
         <Stack component="form" onSubmit={submit} spacing={2}>
@@ -46,9 +46,9 @@ export default function Auth() {
             type="email"
             autoComplete="email"
             value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            onChange={e => setEmail(e.target.value)}
             required
-            inputProps={{ maxLength: 254 }}
+            slotProps={{ htmlInput: { maxLength: 254 } }}
           />
           <TextField
             label="パスワード"
@@ -58,9 +58,9 @@ export default function Auth() {
             }
             helperText="12〜128バイト（英数字なら12〜128文字）"
             value={password}
-            onChange={(e) => setPassword(e.target.value)}
+            onChange={e => setPassword(e.target.value)}
             required
-            inputProps={{ minLength: 12, maxLength: 128 }}
+            slotProps={{ htmlInput: { minLength: 12, maxLength: 128 } }}
           />
           <Button
             type="submit"
@@ -76,8 +76,8 @@ export default function Auth() {
           </Button>
           <Button
             onClick={() => {
-              setMode(mode === 'login' ? 'register' : 'login');
-              mutation.reset();
+              setMode(mode === 'login' ? 'register' : 'login')
+              mutation.reset()
             }}
           >
             {mode === 'login' ? 'アカウントを新規作成' : 'ログインに戻る'}
@@ -85,5 +85,5 @@ export default function Auth() {
         </Stack>
       </CardContent>
     </Card>
-  );
+  )
 }

@@ -4,18 +4,18 @@ import {
   Card,
   CardContent,
   Stack,
-  Typography,
-} from '@mui/material';
+  Typography
+} from '@mui/material'
 export default function About() {
   return (
-    <Box maxWidth={760}>
+    <Box sx={{ maxWidth: 760 }}>
       <Typography variant="overline" color="primary">
         BUILT TO BUILD
       </Typography>
-      <Typography variant="h3" mb={3}>
+      <Typography variant="h3" sx={{ mb: 3 }}>
         次の一歩を、すぐに。
       </Typography>
-      <Typography color="text.secondary" mb={4}>
+      <Typography color="text.secondary" sx={{ mb: 4 }}>
         Rust と React
         で作る、フルスタック開発のスタート地点です。認証からデータの保存まで、ひとつながりのサンプルを用意しています。
       </Typography>
@@ -23,17 +23,17 @@ export default function About() {
         {[
           [
             'Frontend',
-            'React 19 / TypeScript / Material UI / TanStack Query / Zustand',
+            'React 19 / TypeScript / Material UI / TanStack Query / Zustand'
           ],
           ['Backend', 'Axum / Tokio / SQLx / SQLite / OpenAPI'],
           [
             'Developer experience',
-            'npm workspaces / mise / oxlint / Prettier / Docker',
-          ],
+            'npm workspaces / mise / oxlint / Prettier / Docker'
+          ]
         ].map(([title, text]) => (
           <Card key={title}>
             <CardContent>
-              <Typography variant="h6" mb={1}>
+              <Typography variant="h6" sx={{ mb: 1 }}>
                 {title}
               </Typography>
               <Typography color="text.secondary">{text}</Typography>
@@ -51,5 +51,5 @@ export default function About() {
         Swagger UI を開く
       </Button>
     </Box>
-  );
+  )
 }
